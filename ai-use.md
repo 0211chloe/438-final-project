@@ -49,7 +49,7 @@ Delete the demo content in App.jsx.
 
 ```
 
-**Transcript 2**
+** Transcript 2 **
 SENT: (uploaded sample.js) write something so i can render this in app.jsx to see what it looks like
 export default function ArtistCard({ artist }) {
   return (
@@ -87,3 +87,4 @@ If it doesn't work:
 - AI output: Getting the artistcard so I can see what it looks like
     - What I changed: Nothing as this was used to test what I had so far
     - How I tested it: I opened local host and I replaced the artists[0] value to see if it would match what I had in my sample data
+
