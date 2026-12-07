@@ -1,6 +1,6 @@
 I used AI.
 
-Transcript 1
+**Transcript 1**
 SENT: what i have done so far is create a project in github and then i cloned the repository to vs code. i then made a file for the sampledata and next i was going to write artist card
 
 RECEIVED: Cloning the repo only gave you an empty folder, so the Vite setup hasn't happened yet. Without it, there's no `src/` folder, no `package.json`, and nothing to run your components.
@@ -46,3 +46,44 @@ Delete the demo content in App.jsx.
 - AI output: Helping set up and also to clean up some of the demo content
     - What I changed: I updated the code after I finished setting up to match
     - How I tested it: I opened local host
+
+```
+
+**Transcript 2**
+SENT: (uploaded sample.js) write something so i can render this in app.jsx to see what it looks like
+export default function ArtistCard({ artist }) {
+  return (
+    <div>
+      <img src={`https://img.youtube.com/vi/${artist.yID}/hqdefault.jpg`} alt={artist.name} />
+      <p>{artist.name}</p>
+    </div>
+  );
+}
+
+RECEIVED: Replace the demo content in `src/App.jsx` with this temporary test version:
+
+```jsx
+import ArtistCard from "./ArtistCard";
+import { sample } from "./sample";
+
+export default function App() {
+  const artists = sample.similar.results;
+
+  return (
+    <div>
+      <ArtistCard artist={artists[0]} />
+    </div>
+  );
+}
+```
+
+Then run `npm run dev` if it isn't already running, and open the `localhost` address.
+
+If it doesn't work:
+- **Blank page:** open the browser console (right-click, Inspect, Console) and read the error. It's usually a wrong import path or a typo.
+- **"does not provide an export named" error:** the import has to be `{ sample }` with braces, and `ArtistCard` has to be `export default`.
+- **Broken image icon:** check that the `src` line uses backticks and `${artist.yID}`, not regular quotes.
+
+- AI output: Getting the artistcard so I can see what it looks like
+    - What I changed: Nothing as this was used to test what I had so far
+    - How I tested it: I opened local host and I replaced the artists[0] value to see if it would match what I had in my sample data
