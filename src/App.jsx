@@ -28,11 +28,15 @@
 // );
 // }
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import NavBar from "./NavBar";
 import SearchForm from "./SearchForm";
 import ResultsPage from "./ResultsPage";
 import { getArtists } from "./tastedive";
+import { onAuthStateChanged, signOut } from "firebase/auth"
+import { auth } from "./firebase"
+import Login from "./Login"
+import SignUp from "./SignUp"
 
 export default function App() {
   const [page, setPage] = useState("search");
@@ -40,6 +44,11 @@ export default function App() {
   const [titles, setTitles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [user, setUser] = useState(null)
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, (u) => setUser(u))
+  }, [])
 
   function handleSearch(searchTitles, count) {
     setLoading(true);
@@ -60,13 +69,20 @@ export default function App() {
 
   return (
     <div>
-      <NavBar goHome={() => setPage("search")} />
+      <NavBar
+        user={user}
+        goHome={() => setPage("search")}
+        goLogin={() => setPage("login")}
+        onLogout={() => signOut(auth)}
+      />
 
       <div style={{ textAlign: "center" }}>
         {loading && <p>Loading...</p>}
         {error && <p style={{ color: "red" }}>{error}</p>}
         {page === "search" && <SearchForm onSearch={handleSearch} />}
         {page === "results" && <ResultsPage titles={titles} artists={artists} />}
+        {page === "login" && <Login onSuccess={() => setPage("search")} goSignUp={() => setPage("signup")} />}
+        {page === "signup" && <SignUp onSuccess={() => setPage("search")} goLogin={() => setPage("login")} />}
       </div>
     </div>
   );
