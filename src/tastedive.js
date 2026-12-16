@@ -1,3 +1,5 @@
+const KEY = import.meta.env.VITE_TASTEDIVE_KEY
+
 export function getArtists(titles, count) {
     const query = titles
         .filter((t) => t.name.trim() !== "")
@@ -8,7 +10,7 @@ export function getArtists(titles, count) {
         "/tastedive/api/similar?q=" + query +
         "&type=music&info=1&slimit=1&limit=" + count +
         "&k="
-        
+
     return fetch(url)
         .then((res) => {
             if (!res.ok) {

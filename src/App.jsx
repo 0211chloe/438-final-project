@@ -1,40 +1,12 @@
-// import { useState } from "react";
-// import NavBar from "./NavBar";
-// import SearchForm from "./SearchForm";
-// import ResultsPage from "./ResultsPage";
-// import { sample } from "./sample";
-// import { getArtists } from "./tastedive";
-
-// getArtists([{ name: "lady bird", type: "movie" }], 5)
-//   .then((r) => console.log("worked:", r))
-//   .catch((e) => console.error("failed:", e));
-
-
-// export default function App() {
-//   const [page, setPage] = useState("search");
-
-//   const artists = sample.similar.results;
-//   const titles = sample.similar.info.map((t) => t.name);
-
-//   return (
-//   <div>
-//     <NavBar goHome={() => setPage("search")} />
-
-//     <div style={{ textAlign: "center" }}>
-//       {page === "search" && <SearchForm onSearch={() => setPage("results")} />}
-//       {page === "results" && <ResultsPage titles={titles} artists={artists} />}
-//     </div>
-//   </div>
-// );
-// }
-
 import { useState, useEffect } from "react";
 import NavBar from "./NavBar";
 import SearchForm from "./SearchForm";
 import ResultsPage from "./ResultsPage";
+import FavoritesPage from "./FavoritesPage";
 import { getArtists } from "./tastedive";
 import { onAuthStateChanged, signOut } from "firebase/auth"
-import { auth } from "./firebase"
+import { collection, addDoc, deleteDoc, doc, getDocs, query, where } from "firebase/firestore"
+import { auth, db } from "./firebase"
 import Login from "./Login"
 import SignUp from "./SignUp"
 
@@ -45,10 +17,30 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [user, setUser] = useState(null)
+  const [favorites, setFavorites] = useState([])
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => setUser(u))
   }, [])
+
+  // Load this user's favorites whenever they log in or out
+  useEffect(() => {
+    async function getFavoritesFromDb() {
+      try {
+        const q = query(collection(db, "favorites"), where("userId", "==", user.uid))
+        const querySnapshot = await getDocs(q)
+        const fetchedFavorites = querySnapshot.docs.map((fav) => ({ ...fav.data(), id: fav.id }))
+        setFavorites(fetchedFavorites)
+      } catch (e) {
+        console.error("Error fetching favorites: ", e)
+      }
+    }
+    if (user) {
+      getFavoritesFromDb()
+    } else {
+      setFavorites([])
+    }
+  }, [user])
 
   function handleSearch(searchTitles, count) {
     setLoading(true);
@@ -67,12 +59,45 @@ export default function App() {
       .finally(() => setLoading(false));
   }
 
+  async function addFavorite(artist) {
+    if (!user) {
+      setPage("login")
+      return
+    }
+    const source = titles.join(", ")
+    try {
+      const favRef = await addDoc(collection(db, "favorites"), {
+        userId: user.uid,
+        name: artist.name,
+        yID: artist.yID,
+        yUrl: artist.yUrl,
+        source: source,
+      })
+      const newFavorites = favorites.concat([
+        { id: favRef.id, userId: user.uid, name: artist.name, yID: artist.yID, yUrl: artist.yUrl, source: source },
+      ])
+      setFavorites(newFavorites)
+    } catch (e) {
+      console.error("Error adding favorite: ", e)
+    }
+  }
+
+  async function removeFavorite(fav) {
+    try {
+      await deleteDoc(doc(db, "favorites", fav.id))
+      setFavorites(favorites.filter((f) => f.id !== fav.id))
+    } catch (e) {
+      console.error("Error removing favorite: ", e)
+    }
+  }
+
   return (
     <div>
       <NavBar
         user={user}
         goHome={() => setPage("search")}
         goLogin={() => setPage("login")}
+        goFavorites={() => setPage("favorites")}
         onLogout={() => signOut(auth)}
       />
 
@@ -80,7 +105,23 @@ export default function App() {
         {loading && <p>Loading...</p>}
         {error && <p style={{ color: "red" }}>{error}</p>}
         {page === "search" && <SearchForm onSearch={handleSearch} />}
-        {page === "results" && <ResultsPage titles={titles} artists={artists} />}
+        {page === "results" && (
+          <ResultsPage
+            titles={titles}
+            artists={artists}
+            favorites={favorites}
+            onFavorite={addFavorite}
+            onUnfavorite={removeFavorite}
+          />
+        )}
+        {page === "favorites" && (
+          <FavoritesPage
+            user={user}
+            favorites={favorites}
+            onUnfavorite={removeFavorite}
+            goLogin={() => setPage("login")}
+          />
+        )}
         {page === "login" && <Login onSuccess={() => setPage("search")} goSignUp={() => setPage("signup")} />}
         {page === "signup" && <SignUp onSuccess={() => setPage("search")} goLogin={() => setPage("login")} />}
       </div>
