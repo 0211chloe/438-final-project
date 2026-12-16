@@ -12,6 +12,10 @@ export default function SearchForm({ onSearch }) {
     if (titles.length < 5) setTitles([...titles, { name: "", type: "movie" }]);
   };
 
+  const removeTitle = (i) => {
+    setTitles(titles.filter((_, index) => index !== i));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSearch(titles, count);
@@ -28,6 +32,9 @@ export default function SearchForm({ onSearch }) {
             <option value="book">Book</option>
           </select>
           <input value={title.name} onChange={(e) => updateTitle(i, "name", e.target.value)} />
+          {titles.length > 1 && (
+            <button type="button" onClick={() => removeTitle(i)} style={{ borderRadius: "5px" }}>✕</button>
+          )}
         </div>
       ))}
       <button type="button" onClick={addTitle} style={{ borderRadius: "5px" }}>+ Add</button>
