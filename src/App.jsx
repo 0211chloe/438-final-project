@@ -1,29 +1,29 @@
-import { useState, useEffect } from "react";
-import NavBar from "./NavBar";
-import SearchForm from "./SearchForm";
-import ResultsPage from "./ResultsPage";
-import FavoritesPage from "./FavoritesPage";
-import { getArtists } from "./tastedive";
+import { useState, useEffect } from "react"
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom"
 import { onAuthStateChanged, signOut } from "firebase/auth"
 import { collection, addDoc, deleteDoc, doc, getDocs, query, where } from "firebase/firestore"
 import { auth, db } from "./firebase"
+import { getArtists } from "./tastedive"
+import NavBar from "./NavBar"
+import SearchForm from "./SearchForm"
+import ResultsPage from "./ResultsPage"
+import FavoritesPage from "./FavoritesPage"
 import Login from "./Login"
 import SignUp from "./SignUp"
 
 export default function App() {
-  const [page, setPage] = useState("search");
-  const [artists, setArtists] = useState([]);
-  const [titles, setTitles] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [artists, setArtists] = useState([])
+  const [titles, setTitles] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
   const [user, setUser] = useState(null)
   const [favorites, setFavorites] = useState([])
+  const navigate = useNavigate()
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => setUser(u))
   }, [])
 
-  // Load this user's favorites whenever they log in or out
   useEffect(() => {
     async function getFavoritesFromDb() {
       try {
@@ -32,7 +32,7 @@ export default function App() {
         const fetchedFavorites = querySnapshot.docs.map((fav) => ({ ...fav.data(), id: fav.id }))
         setFavorites(fetchedFavorites)
       } catch (e) {
-        console.error("Error fetching favorites: ", e)
+        console.error("Error getting favorites: ", e)
       }
     }
     if (user) {
@@ -43,25 +43,25 @@ export default function App() {
   }, [user])
 
   function handleSearch(searchTitles, count) {
-    setLoading(true);
-    setError("");
+    setLoading(true)
+    setError("")
     getArtists(searchTitles, Number(count))
       .then((results) => {
         if (results.length === 0) {
-          setError("No results found. Check the spelling or try a different type.");
+          setError("No results found. Check spelling or try a different type.")
         } else {
-          setArtists(results);
-          setTitles(searchTitles.filter((t) => t.name.trim() !== "").map((t) => t.name.trim()));
-          setPage("results");
+          setArtists(results)
+          setTitles(searchTitles.filter((t) => t.name.trim() !== "").map((t) => t.name.trim()))
+          navigate("/results")
         }
       })
       .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .finally(() => setLoading(false))
   }
 
   async function addFavorite(artist) {
     if (!user) {
-      setPage("login")
+      navigate("/login")
       return
     }
     const source = titles.join(", ")
@@ -93,38 +93,36 @@ export default function App() {
 
   return (
     <div>
-      <NavBar
-        user={user}
-        goHome={() => setPage("search")}
-        goLogin={() => setPage("login")}
-        goFavorites={() => setPage("favorites")}
-        onLogout={() => signOut(auth)}
-      />
-
+      <NavBar user={user} onLogout={() => signOut(auth)} />
       <div style={{ textAlign: "center" }}>
         {loading && <p>Loading...</p>}
         {error && <p style={{ color: "red" }}>{error}</p>}
-        {page === "search" && <SearchForm onSearch={handleSearch} />}
-        {page === "results" && (
-          <ResultsPage
-            titles={titles}
-            artists={artists}
-            favorites={favorites}
-            onFavorite={addFavorite}
-            onUnfavorite={removeFavorite}
+        <Routes>
+          <Route path="/" element={<SearchForm onSearch={handleSearch} />} />
+          <Route
+            path="/results"
+            element={
+              artists.length === 0 ? (
+                <Navigate to="/" replace />
+              ) : (
+                <ResultsPage
+                  titles={titles}
+                  artists={artists}
+                  favorites={favorites}
+                  onFavorite={addFavorite}
+                  onUnfavorite={removeFavorite}
+                />
+              )
+            }
           />
-        )}
-        {page === "favorites" && (
-          <FavoritesPage
-            user={user}
-            favorites={favorites}
-            onUnfavorite={removeFavorite}
-            goLogin={() => setPage("login")}
+          <Route
+            path="/favorites"
+            element={<FavoritesPage user={user} favorites={favorites} onUnfavorite={removeFavorite} />}
           />
-        )}
-        {page === "login" && <Login onSuccess={() => setPage("search")} goSignUp={() => setPage("signup")} />}
-        {page === "signup" && <SignUp onSuccess={() => setPage("search")} goLogin={() => setPage("login")} />}
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+        </Routes>
       </div>
     </div>
-  );
+  )
 }

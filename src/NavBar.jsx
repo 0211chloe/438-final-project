@@ -1,15 +1,19 @@
-function NavBar({ user, goHome, goLogin, onLogout, goFavorites }) {
+import { Link } from "react-router-dom"
+
+function NavBar({ user, onLogout }) {
     return (
         <nav style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 1rem" }}>
-            <h2 onClick={goHome} style={{ cursor: "pointer" }}>Artist Rec</h2>
+            <h2>
+                <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>ArtistRec</Link>
+            </h2>
             {user ? (
-                <div>
-                    <span>{user.email} </span>
+                <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+                    <Link to="/favorites">Favorites</Link>
+                    <span>{user.email}</span>
                     <button onClick={onLogout} style={{ borderRadius: "5px" }}>Log out</button>
-                    {user && <button onClick={goFavorites} style={{ borderRadius: "5px" }}>Favorites</button>}
                 </div>
             ) : (
-                <button onClick={goLogin} style={{ borderRadius: "5px" }}>Log in</button>
+                <Link to="/login">Log in</Link>
             )}
         </nav>
     )

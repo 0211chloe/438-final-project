@@ -1,18 +1,20 @@
 import { useState } from "react"
 import { createUserWithEmailAndPassword } from "firebase/auth"
+import { Link, useNavigate } from "react-router-dom"
 import { auth } from "./firebase"
 import "./Auth.css"
 
-function SignUp({ onSuccess, goLogin }) {
+function SignUp() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
+    const navigate = useNavigate()
 
     function signUpUser(e) {
         e.preventDefault()
         createUserWithEmailAndPassword(auth, email, password)
             .then(() => {
-                onSuccess()
+                navigate("/")
             })
             .catch((error) => {
                 console.error(error.code, error.message)
@@ -37,7 +39,7 @@ function SignUp({ onSuccess, goLogin }) {
                 <button type="submit">Sign up</button>
             </form>
             {error && <p className="auth-error">{error}</p>}
-            <p>Already have an account? <button type="button" className="link-button" onClick={goLogin}>Log in here</button></p>
+            <p>Already have an account? <Link to="/login">Log in</Link></p>
         </div>
     )
 }
