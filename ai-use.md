@@ -268,8 +268,8 @@ Once the name and location match, the error should clear without a restart. If i
 If the file is in `src/` and correctly named and the error stays, send me a screenshot of your file explorer, and I'll help from there.
 
 SENT: i moved it into src and it loads now but when i inspect i get this: Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
-(index):1 Access to fetch at 'https://tastedive.com/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=1082274-MediaPla-010DBA9D' from origin 'http://localhost:5173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
-tastedive.com/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=1082274-MediaPla-010DBA9D:1  Failed to load resource: net::ERR_FAILED
+(index):1 Access to fetch at 'https://tastedive.com/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=[redacted]-MediaPla-010DBA9D' from origin 'http://localhost:5173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+tastedive.com/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=[redacted]-MediaPla-010DBA9D:1  Failed to load resource: net::ERR_FAILED
 App.jsx:10 failed: TypeError: Failed to fetch
     at getArtists (tastedive.js:14:12)
     at App.jsx:8:1
@@ -331,7 +331,7 @@ You should now see `worked:` with 5 artists in the console. After that, delete t
 The proxy only exists while `npm run dev` is running. If you deploy the site (for example to Firebase Hosting), the proxy won't be there, and the CORS error will come back. The fix for that is a Firebase Cloud Function that makes the TasteDive request from a server. As far as I know, Cloud Functions need the pay-as-you-go plan to make outside requests, so check Firebase's current rules before relying on that.
 
 SENT: i updated it but im not sure if it worked? Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
-:5173/tastedive/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=1082274-MediaPla-010DBA9D:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+:5173/tastedive/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=[redacted]-MediaPla-010DBA9D:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
 App.jsx:10 failed: Error: The request to TasteDive failed.
     at tastedive.js:16:32
 (anonymous) @ App.jsx:10
@@ -458,7 +458,7 @@ The `hqdefault.jpg 404` is the same unrelated broken thumbnail as before, from o
 Tell me what the Response tab says if the new proxy setting doesn't work.
 
 SENT: Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
-:5173/tastedive/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=1082274-MediaPla-010DBA9D:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
+:5173/tastedive/api/similar?q=movie%3Alady%20bird&type=music&info=1&slimit=1&limit=5&k=[redacted]-MediaPla-010DBA9D:1  Failed to load resource: the server responded with a status of 403 (Forbidden)
 App.jsx:10 failed: Error: The request to TasteDive failed.
     at tastedive.js:16:32
 (anonymous) @ App.jsx:10
